@@ -88,6 +88,8 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
   const [minRating, setMinRating] = useState<number>(0);
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
+  const [expanded, setExpanded] = useState<Record<string | number, boolean>>({});
+  function toggleExpand(id: string | number) { setExpanded(prev => ({ ...prev, [id]: !prev[id] })); }
 
   // Responsive columns and fixed rows (max 4 rows)
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -181,7 +183,7 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
         {pageItems.map((a, idx) => (
           <article key={a.id ?? idx} className="attraction-card" role="listitem">
             {a.imageUrl && (
-              <div className="attraction-image-wrap">
+              <div className="attraction-image-wrap attraction-image-top">
                 <img className="attraction-image" src={a.imageUrl} alt={a.title} loading="lazy" />
               </div>
             )}
@@ -191,7 +193,7 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
                 {a.location && (
                   <span className="attraction-location">
                     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#000" d="M12 2a7 7 0 0 0-7 7c0 4.6 6 11 6.6 11.6a.5.5 0 0 0 .8 0C13 20 19 13.6 19 9a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
-                    {a.location}
+                    {typeof a.location === 'string' ? a.location : ((a.location && typeof a.location === 'object') ? ((a.location as any).name ?? JSON.stringify(a.location)) : String(a.location))}
                   </span>
                 )}
                 {typeof a.rating === 'number' && (
@@ -201,8 +203,13 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
                   </span>
                 )}
               </div>
-              {a.description && <p className="attraction-desc">{a.description}</p>}
-              {a.link && <a href={a.link} target="_blank" rel="noreferrer" className="attraction-link">Read more</a>}
+              {a.description && (
+                <>
+                  <p className={`attraction-desc ${expanded[a.id ?? idx] ? 'expanded' : ''}`}>{typeof a.description === 'string' ? a.description : JSON.stringify(a.description)}</p>
+                  <button type="button" className="btn view-more" onClick={() => toggleExpand(a.id ?? idx)}>{expanded[a.id ?? idx] ? 'View less' : 'View more'}</button>
+                </>
+              )}
+              {a.link && <a href={a.link} target="_blank" rel="noreferrer" className="attraction-link">Visit</a>}
             </div>
           </article>
         ))}
@@ -221,6 +228,22 @@ function formatDuration(mins: number): string {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return `${h}h ${m}m`;
+}
+
+// Convert common currencies to INR for display in the chat cards.
+function formatPriceToINR(amount: number | string | undefined, currency: string | undefined): string {
+  if (amount === undefined || amount === null || Number.isNaN(Number(amount))) return 'Contact';
+  const num = Number(amount);
+  // Basic conversion rates (can be replaced by a live rate service)
+  const rates: Record<string, number> = { USD: 83, EUR: 90, INR: 1 };
+  const rawCur = String(currency || 'USD').trim();
+  let cur = rawCur.toUpperCase();
+  if (rawCur === '$' || rawCur.includes('$') || cur.includes('USD')) cur = 'USD';
+  if (rawCur === '€' || cur.includes('EUR')) cur = 'EUR';
+  if (rawCur === '₹' || cur.includes('INR')) cur = 'INR';
+  const rate = rates[cur] ?? 1;
+  const inr = Math.round(num * rate);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(inr);
 }
 
 function timeOfDayBucket(dateISO: string): 'night' | 'morning' | 'afternoon' | 'evening' {
@@ -394,7 +417,7 @@ function ItineraryCard({ data }: { data: Itinerary }) {
   const days = data.days || [];
   const duration = data.durationDays || (Array.isArray(days) ? days.length : undefined);
   const places = data.placesVisited;
-  const [openDays, setOpenDays] = useState<Record<number, boolean>>(() => ({}));
+  const [openDays, setOpenDays] = useState<Record<number, boolean>>(() => ({})); // days collapsed by default; set entry to true to open a day
 
   const cover = data.coverImage || data.days?.[0]?.activities?.[0]?.imageUrl || undefined;
 
@@ -424,11 +447,11 @@ function ItineraryCard({ data }: { data: Itinerary }) {
                   {d.date && <div className="day-sub">{d.date}</div>}
                 </div>
                 <div style={{ marginLeft: 'auto' }}>
-                  <button className="btn" onClick={() => setOpenDays(prev => ({ ...prev, [i]: !prev[i] }))} aria-expanded={!!openDays[i]}>{openDays[i] ? 'Hide' : `${d.activities?.length || 0} activities`}</button>
+                  <button className="btn collapse-btn" onClick={() => setOpenDays(prev => ({ ...prev, [i]: !prev[i] }))} aria-expanded={!!openDays[i]}>{openDays[i] ? `Hide` : `${d.activities?.length || 0} activities ▾`}</button>
                 </div>
               </div>
 
-              {openDays[i] !== false && Array.isArray(d.activities) && d.activities.length > 0 && (
+              {openDays[i] === true && Array.isArray(d.activities) && d.activities.length > 0 && (
                 <ul className="activity-list">
                   {d.activities.map((a, j) => (
                     <li key={a.id ?? j} className="activity-item">
@@ -436,10 +459,10 @@ function ItineraryCard({ data }: { data: Itinerary }) {
                       <div className="activity-body">
                         <div className="activity-title">{a.title}</div>
                         {a.description && <div className="activity-desc">{a.description}</div>}
-                        {typeof a.rating === 'number' && (
-                          <div className="activity-rating">★ {a.rating.toFixed(1)}</div>
-                        )}
                       </div>
+                      {typeof a.rating === 'number' && (
+                        <div className="activity-rating">★ {a.rating.toFixed(1)}</div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -485,6 +508,10 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const minItemWidth = 240; // px
 
+  // Track expanded details per hotel
+  const [expandedHotels, setExpandedHotels] = useState<Record<string, boolean>>({});
+  function toggleDetails(id: string) { setExpandedHotels(prev => ({ ...prev, [id]: !prev[id] })); }
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -506,10 +533,21 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
   const allAmenities = useMemo(() => Array.from(new Set(hotels.flatMap(h => h.amenities || []))).sort((a,b)=>a.localeCompare(b)), [hotels]);
   const currency = hotels[0]?.currency || 'USD';
 
+  function addressToString(addr: string | Record<string, any> | undefined) {
+    if (!addr) return '';
+    if (typeof addr === 'string') return addr;
+    // common keys for address objects
+    const parts = [addr.name, addr.address, addr.street, addr.locality, addr.city, addr.town, addr.area, addr.formatted_address].filter(Boolean);
+    if (parts.length) return parts.join(', ');
+    // fallback to JSON-free string
+    try { return JSON.stringify(addr); } catch { return String(addr); }
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     let arr = hotels.filter(h => {
-      const inQuery = !q || `${h.name} ${h.city} ${h.address}`.toLowerCase().includes(q);
+      const addrStr = addressToString(h.address || undefined);
+      const inQuery = !q || `${h.name} ${h.city || ''} ${addrStr}`.toLowerCase().includes(q);
       const inRating = !minRating || (h.rating || 0) >= minRating;
       const inPrice = h.pricePerNight >= priceMin && h.pricePerNight <= priceMax;
       const inAmenities = selectedAmenities.length === 0 || selectedAmenities.every(a => (h.amenities||[]).includes(a));
@@ -537,7 +575,7 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
     <section className="hotel-results">
       <div className="hotel-toolbar">
         <div className="hotel-toolbar-left">
-          <button type="button" className="btn filter-btn" onClick={() => setOpenFilters(true)}>Filters</button>
+          <button type="button" className="btn filter-btn" onClick={() => setOpenFilters(v => !v)}>{openFilters ? 'Hide Filters' : 'Filters'}</button>
           <input className="search-input hotel-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search hotels or locations" />
         </div>
         <div className="hotel-toolbar-right">
@@ -551,43 +589,48 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
       </div>
 
       {openFilters && (
-        <div className="hotel-filter-modal" role="dialog" aria-modal="true">
-          <div className="hotel-filter-panel">
+        <div className="hotel-filter-inline" aria-hidden={!openFilters}>
+          <div className="hotel-filter-panel-inline">
             <div className="filter-header">
               <div className="filter-title">Filters</div>
               <button className="close-x" aria-label="Close" onClick={()=>setOpenFilters(false)}>×</button>
             </div>
-            {allAmenities.length>0 && (
+            <div className="hotel-filter-scroll">
+              {allAmenities.length>0 && (
+                <div className="filter-block">
+                  <div className="filter-subtitle">Amenities</div>
+                  <div className="amenities-grid">
+                    {allAmenities.map(a => (
+                      <label key={a} className="amenity-check">
+                        <input type="checkbox" checked={selectedAmenities.includes(a)} onChange={e=>toggleAmenity(a, e.target.checked)} />
+                        <span>{a}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="filter-block">
-                <div className="filter-subtitle">Amenities</div>
-                <div className="amenities-grid">
-                  {allAmenities.map(a => (
-                    <label key={a} className="amenity-check">
-                      <input type="checkbox" checked={selectedAmenities.includes(a)} onChange={e=>toggleAmenity(a, e.target.checked)} />
-                      <span>{a}</span>
+                <div className="filter-subtitle">Minimum Rating</div>
+                <div className="rating-opts">
+                  {[0,3,4,4.5].map(r => (
+                    <label key={r} className="rating-radio">
+                      <input type="radio" name="minRating" checked={minRating===r} onChange={()=>setMinRating(r)} />
+                      <span>{r===0?'Any rating':`${r}+ ★`}</span>
                     </label>
                   ))}
                 </div>
               </div>
-            )}
-            <div className="filter-block">
-              <div className="filter-subtitle">Minimum Rating</div>
-              <div className="rating-opts">
-                {[0,3,4,4.5].map(r => (
-                  <label key={r} className="rating-radio">
-                    <input type="radio" name="minRating" checked={minRating===r} onChange={()=>setMinRating(r)} />
-                    <span>{r===0?'Any rating':`${r}+ ★`}</span>
-                  </label>
-                ))}
+
+              <div className="filter-block">
+                <div className="filter-subtitle">Price Range (per night)</div>
+                <div className="price-range-row">
+                  <input className="price-input" type="number" value={priceMin} min={0} onChange={e=>setPriceMin(Number(e.target.value))} />
+                  <input className="price-input" type="number" value={priceMax} min={0} onChange={e=>setPriceMax(Number(e.target.value))} />
+                </div>
               </div>
             </div>
-            <div className="filter-block">
-              <div className="filter-subtitle">Price Range (per night)</div>
-              <div className="price-range-row">
-                <input className="price-input" type="number" value={priceMin} min={0} onChange={e=>setPriceMin(Number(e.target.value))} />
-                <input className="price-input" type="number" value={priceMax} min={0} onChange={e=>setPriceMax(Number(e.target.value))} />
-              </div>
-            </div>
+
             <div className="filter-actions">
               <button className="btn secondary" type="button" onClick={()=>{setMinRating(0); setSelectedAmenities([]); setPriceMin(Math.min(...hotels.map(h=>h.pricePerNight))||0); setPriceMax(Math.max(...hotels.map(h=>h.pricePerNight))||0); setQuery('');}}>Clear All</button>
               <button className="btn" type="button" onClick={()=>setOpenFilters(false)}>Apply Filters</button>
@@ -599,33 +642,59 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
       <div className="hotel-grid" role="list" ref={containerRef}>
         {filtered.slice((page-1)*pageSize, page*pageSize).map((h, i) => (
           <article key={h.id || i} className="hotel-card" role="listitem">
-            {h.imageUrl && <img className="hotel-img" src={h.imageUrl} alt={h.name} loading="lazy" />}
+            {h.imageUrl && <img className="hotel-img rounded-top" src={h.imageUrl} alt={h.name} loading="lazy" />}
             <div className="hotel-body">
               <div className="hotel-title-row">
                 <h4 className="hotel-name">{h.name}</h4>
-                <div className="hotel-price">{h.currency || currency} {h.pricePerNight}</div>
+                <div className="hotel-price">{formatPriceToINR(h.pricePerNight, h.currency || currency)}</div>
               </div>
+
               <div className="hotel-meta">
                 {typeof h.rating === 'number' && (
                   <span className="hotel-rating">★ {h.rating.toFixed(1)}{typeof h.reviewsCount==='number' ? ` (${h.reviewsCount} reviews)` : ''}</span>
                 )}
-                {(h.city || h.address) && <span className="hotel-location">{[h.city, h.address].filter(Boolean).join(', ')}</span>}
+
+                <div className="hotel-location">
+                  <span>{[h.city, addressToString(h.address)].filter(Boolean).join(', ')}</span>
+                  {typeof h.latitude === 'number' && typeof h.longitude === 'number' && (
+                    <a className="hotel-map-link" href={`https://www.google.com/maps/search/?api=1&query=${h.latitude},${h.longitude}`} target="_blank" rel="noreferrer" title="Open in Google Maps" aria-label="Open in Google Maps">
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#2573FF" d="M12 2C8 2 5 5 5 9c0 7 7 13 7 13s7-6 7-13c0-4-3-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
+                    </a>
+                  )}
+                </div>
+
               </div>
+
               {Array.isArray(h.amenities) && h.amenities.length>0 && (
                 <div className="hotel-amenities">
                   {h.amenities.slice(0,4).map((a, idx)=>(<span key={idx} className="amenity-pill">{a}</span>))}
                   {h.amenities.length>4 && <span className="amenity-more">+{h.amenities.length-4} more</span>}
                 </div>
               )}
-              <button className="btn view-details" type="button">View Details</button>
+
+              <div className="hotel-actions">
+                <button className="btn view-details" type="button" onClick={()=>toggleDetails(h.id)}>{expandedHotels[h.id] ? 'Hide Details' : 'View Details'}</button>
+              </div>
+
+              {expandedHotels[h.id] && (
+                <div className="hotel-details">
+                  {h.description && <p className="hotel-description">{h.description}</p>}
+                  {/* Show full amenities when expanded */}
+                  {Array.isArray(h.amenities) && h.amenities.length>0 && (
+                    <div className="hotel-amenities-expanded">
+                      {h.amenities.map((a, idx)=>(<span key={idx} className="amenity-pill">{a}</span>))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </article>
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', padding: '10px' }}>
+      <div className="hotel-pagination-row">
         <button className="btn secondary" type="button" onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1}>Previous</button>
-        <div style={{ fontSize: 13 }}>{Math.min((page-1)*pageSize+1, filtered.length)} - {Math.min(page*pageSize, filtered.length)} of {filtered.length}</div>
+        <div className="hotel-pagination-info">{Math.min((page-1)*pageSize+1, filtered.length)} - {Math.min(page*pageSize, filtered.length)} of {filtered.length}</div>
         <button className="btn" type="button" onClick={() => setPage(p => Math.min(p+1, Math.ceil(filtered.length / pageSize)))} disabled={page*pageSize>=filtered.length}>Next</button>
       </div>
 
@@ -753,22 +822,46 @@ export default function App() {
     const durationDays = typeof (overview?.stats?.durationInDays ?? r.durationDays) === 'number' ? (overview?.stats?.durationInDays ?? r.durationDays) : (Array.isArray(r.days) ? r.days.length : undefined);
     const placesVisited = typeof (overview?.stats?.placesVisited ?? r.placesVisited) === 'number' ? (overview?.stats?.placesVisited ?? r.placesVisited) : undefined;
 
-    // dailyPlan support
-    const daysSrc: any[] = Array.isArray(r.days) ? r.days
+    // Gather days from many possible keys and shapes
+    const rawDays: any = Array.isArray(r.days) ? r.days
       : Array.isArray(r.itineraryDays) ? r.itineraryDays
       : Array.isArray(r.schedule) ? r.schedule
       : Array.isArray(r.dailyPlan) ? r.dailyPlan
       : Array.isArray(overview?.dailyPlan) ? overview.dailyPlan
-      : [];
+      : Array.isArray(r.plan) ? r.plan
+      : Array.isArray(r.dayPlans) ? r.dayPlans
+      : Array.isArray(r.itinerary_details) ? r.itinerary_details
+      : Array.isArray(r.details?.days) ? r.details.days
+      : Array.isArray(r.daywisePlan) ? r.daywisePlan
+      : Array.isArray(r.dayWisePlan) ? r.dayWisePlan
+      : Array.isArray(r.daysList) ? r.daysList
+      : Array.isArray(r.dayList) ? r.dayList
+      : Array.isArray(r.trip_plan) ? r.trip_plan
+      : Array.isArray(r.timeline) ? [{ title: r.title || 'Day 1', activities: r.timeline }]
+      : (typeof r.days === 'object' && r.days ? Object.values(r.days) : undefined);
+
+    const daysSrc: any[] = Array.isArray(rawDays) ? rawDays : [];
 
     const days: ItineraryDay[] = daysSrc.map((d: any, i: number) => {
       const title = d.title || d.name || d.heading || (typeof d.day === 'number' ? `Day ${d.day}` : `Day ${i + 1}`) || `Day ${i + 1}`;
-      const date = d.date || d.day || undefined;
-      const actsSrc: any[] = Array.isArray(d.activities) ? d.activities : Array.isArray(d.items) ? d.items : Array.isArray(d.activity) ? d.activity : (Array.isArray(d.activitiesList) ? d.activitiesList : []);
+      const date = d.date || d.day || d.when || undefined;
+      const actsSrc: any[] = Array.isArray(d.activities) ? d.activities
+        : Array.isArray(d.items) ? d.items
+        : Array.isArray(d.activity) ? d.activity
+        : Array.isArray(d.activitiesList) ? d.activitiesList
+        : Array.isArray(d.places) ? d.places
+        : Array.isArray(d.visits) ? d.visits
+        : Array.isArray(d.stops) ? d.stops
+        : Array.isArray(d.events) ? d.events
+        : Array.isArray(d.locations) ? d.locations
+        : Array.isArray(d.points) ? d.points
+        : Array.isArray(d.poi) ? d.poi
+        : Array.isArray(d.spots) ? d.spots
+        : [];
       const activities: ItineraryActivity[] = actsSrc.map((a: any, j: number) => {
         const ratingRaw = a.rating ?? a.stars ?? a.score;
         const rating = typeof ratingRaw === 'string' ? parseFloat(ratingRaw) : (typeof ratingRaw === 'number' ? ratingRaw : undefined);
-        const imageUrl = a.imageUrl || a.image || a.photo || a.thumbnail || (Array.isArray(a.imageLinks) ? a.imageLinks[0] : undefined) || (Array.isArray(a.image_links) ? a.image_links[0] : undefined);
+        const imageUrl = a.imageUrl || a.image || a.photo || a.thumbnail || a.photoUrl || a.image_url || (Array.isArray(a.imageLinks) ? a.imageLinks[0] : undefined) || (Array.isArray(a.image_links) ? a.image_links[0] : undefined);
         return {
           id: a.id ?? a.activity_id ?? j,
           title: a.title || a.name || a.activityName || `Activity ${j + 1}`,
@@ -784,7 +877,7 @@ export default function App() {
     const exploreMore: ItineraryActivity[] = moreSrc.map((x: any, k: number) => {
       const ratingRaw = x.rating ?? x.stars ?? x.score;
       const rating = typeof ratingRaw === 'string' ? parseFloat(ratingRaw) : (typeof ratingRaw === 'number' ? ratingRaw : undefined);
-      const imageUrl = x.imageUrl || x.image || x.photo || x.thumbnail || (Array.isArray(x.imageLinks) ? x.imageLinks[0] : undefined);
+      const imageUrl = x.imageUrl || x.image || x.photo || x.thumbnail || x.photoUrl || x.image_url || (Array.isArray(x.imageLinks) ? x.imageLinks[0] : undefined);
       return {
         id: x.id ?? x.activity_id ?? k,
         title: x.title || x.name || `Place ${k + 1}`,
@@ -820,11 +913,16 @@ export default function App() {
       const reviewsCount = typeof it.reviews === 'number' ? it.reviews : (typeof it.review_count === 'number' ? it.review_count : undefined);
       const city = it.city || it.town || it.locality || undefined;
       const address = it.address || it.location || it.area || undefined;
+      const description = it.description || it.desc || it.overview || it.summary || it.about || undefined;
       const priceRaw = it.pricePerNight ?? it.price_per_night ?? it.price ?? 0;
       const pricePerNight = typeof priceRaw === 'string' ? Number(String(priceRaw).replace(/[^0-9.]/g,'')) : Number(priceRaw);
       const currency = it.currency || it.pricecurrency || 'USD';
       const amenities: string[] = Array.isArray(it.amenities) ? it.amenities.map((x:any)=>String(x)) : [];
-      return { id, name, imageUrl, images, rating, reviewsCount, city, address, pricePerNight, currency, amenities };
+      // extract lat / lng from common shapes
+      const toNum = (v: any) => { const n = Number(v); return Number.isFinite(n) ? n : undefined; };
+      const latitude = toNum(it.latitude ?? it.lat ?? it.latitide ?? it.location?.latitude ?? it.location?.lat ?? it.geo?.lat ?? it.geo?.latitude ?? (it.coords && it.coords[0]));
+      const longitude = toNum(it.longitude ?? it.lng ?? it.lon ?? it.location?.longitude ?? it.location?.lng ?? it.geo?.lng ?? it.geo?.longitude ?? (it.coords && it.coords[1]));
+      return { id, name, imageUrl, images, rating, reviewsCount, city, address, description, pricePerNight, currency, amenities, latitude, longitude };
     });
   }
 
