@@ -200,6 +200,8 @@ body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
 .section-heading { margin: 0 0 6px 0; font-size: 14px; font-weight: 700; }
 .day-card { background: #fbfcfd; border-radius: 12px; border: 1px solid rgba(0,0,0,0.04); padding: 10px; display: grid; gap: 8px; }
 .day-header { display: flex; align-items: center; gap: 12px; }
+.collapse-btn { background: transparent; border: 1px solid rgba(0,0,0,0.06); padding: 6px 10px; border-radius: 999px; cursor: pointer; font-weight:700; }
+.collapse-btn[aria-expanded="true"] { background: rgba(0,0,0,0.04); }
 .day-index { background: #fff; border-radius: 999px; width: 32px; height: 32px; display: grid; place-items: center; font-weight: 700; }
 .day-titles { display: grid; min-width: 0; }
 .day-title { font-weight: 700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
