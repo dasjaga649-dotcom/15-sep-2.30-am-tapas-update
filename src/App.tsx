@@ -444,7 +444,7 @@ function ItineraryCard({ data }: { data: Itinerary }) {
                 </div>
               </div>
 
-              {openDays[i] !== false && Array.isArray(d.activities) && d.activities.length > 0 && (
+              {openDays[i] === true && Array.isArray(d.activities) && d.activities.length > 0 && (
                 <ul className="activity-list">
                   {d.activities.map((a, j) => (
                     <li key={a.id ?? j} className="activity-item">
@@ -452,10 +452,10 @@ function ItineraryCard({ data }: { data: Itinerary }) {
                       <div className="activity-body">
                         <div className="activity-title">{a.title}</div>
                         {a.description && <div className="activity-desc">{a.description}</div>}
-                        {typeof a.rating === 'number' && (
-                          <div className="activity-rating">★ {a.rating.toFixed(1)}</div>
-                        )}
                       </div>
+                      {typeof a.rating === 'number' && (
+                        <div className="activity-rating">★ {a.rating.toFixed(1)}</div>
+                      )}
                     </li>
                   ))}
                 </ul>
