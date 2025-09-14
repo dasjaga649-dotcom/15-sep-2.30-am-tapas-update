@@ -223,6 +223,18 @@ function formatDuration(mins: number): string {
   return `${h}h ${m}m`;
 }
 
+// Convert common currencies to INR for display in the chat cards.
+function formatPriceToINR(amount: number | string | undefined, currency: string | undefined): string {
+  if (amount === undefined || amount === null || Number.isNaN(Number(amount))) return 'Contact';
+  const num = Number(amount);
+  // Basic conversion rates (can be replaced by a live rate service)
+  const rates: Record<string, number> = { USD: 83, EUR: 90, INR: 1 };
+  const cur = (currency || 'USD').toUpperCase();
+  const rate = rates[cur] ?? 1;
+  const inr = Math.round(num * rate);
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(inr);
+}
+
 function timeOfDayBucket(dateISO: string): 'night' | 'morning' | 'afternoon' | 'evening' {
   const h = new Date(dateISO).getHours();
   if (h >= 0 && h < 6) return 'night';
@@ -603,7 +615,7 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
             <div className="hotel-body">
               <div className="hotel-title-row">
                 <h4 className="hotel-name">{h.name}</h4>
-                <div className="hotel-price">{h.currency || currency} {h.pricePerNight}</div>
+                <div className="hotel-price">{formatPriceToINR(h.pricePerNight, h.currency || currency)}</div>
               </div>
               <div className="hotel-meta">
                 {typeof h.rating === 'number' && (
