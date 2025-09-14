@@ -625,7 +625,7 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
                 {typeof h.rating === 'number' && (
                   <span className="hotel-rating">★ {h.rating.toFixed(1)}{typeof h.reviewsCount==='number' ? ` (${h.reviewsCount} reviews)` : ''}</span>
                 )}
-                {(h.city || h.address) && <span className="hotel-location">{[h.city, h.address].filter(Boolean).join(', ')}</span>}
+                {(h.city || h.address) && <span className="hotel-location">{[h.city, (typeof h.address === 'string' ? h.address : (h.address && (h.address.name || JSON.stringify(h.address))))].filter(Boolean).join(', ')}</span>}
               </div>
               {Array.isArray(h.amenities) && h.amenities.length>0 && (
                 <div className="hotel-amenities">
