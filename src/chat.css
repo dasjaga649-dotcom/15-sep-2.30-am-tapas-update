@@ -195,6 +195,30 @@ body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
 .itinerary-stats { display: flex; gap: 8px; flex-wrap: wrap; }
 .stat-pill { background: rgba(255,255,255,0.85); color: #000; border-radius: 999px; padding: 2px 8px; font-size: 12px; }
 
+/* Daily itinerary */
+.itinerary-days { padding: 12px; display: grid; gap: 12px; }
+.section-heading { margin: 0 0 6px 0; font-size: 14px; font-weight: 700; }
+.day-card { background: #fbfcfd; border-radius: 12px; border: 1px solid rgba(0,0,0,0.04); padding: 10px; display: grid; gap: 8px; }
+.day-header { display: flex; align-items: center; gap: 12px; }
+.day-index { background: #fff; border-radius: 999px; width: 32px; height: 32px; display: grid; place-items: center; font-weight: 700; }
+.day-titles { display: grid; }
+.day-title { font-weight: 700; }
+.day-sub { font-size: 12px; opacity: .75; }
+.activity-list { list-style:none; margin:0; padding:0; display: grid; gap: 8px; }
+.activity-item { display: flex; gap: 10px; align-items: flex-start; }
+.activity-thumb { width: 72px; height: 56px; object-fit: cover; border-radius: 8px; flex-shrink:0; background:#eaeef6; }
+.activity-body { display: grid; gap:4px; }
+.activity-title { font-weight: 700; font-size: 14px; }
+.activity-desc { font-size: 13px; color:#333; opacity:.9; }
+.activity-rating { font-size: 12px; color:#f2b01e; }
+
+.itinerary-explore { padding: 12px; }
+.explore-track { display:flex; gap:12px; overflow:auto; padding-bottom:6px; }
+.explore-card { min-width:160px; background:#fff; border-radius:12px; padding:8px; border:1px solid rgba(0,0,0,0.04); box-shadow:0 6px 18px rgba(0,0,0,0.04); display:grid; gap:8px; }
+.explore-img { width:100%; height:100px; object-fit:cover; border-radius:8px; }
+.explore-title { font-weight:700; font-size:13px; }
+.explore-rating { font-size:12px; color:#f2b01e; }
+
 /* Hotels styles kept below */
 .hotel-results { display: grid; gap: 12px; }
 .hotel-toolbar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
