@@ -681,7 +681,7 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
                   {h.description && <p className="hotel-description">{h.description}</p>}
                   {/* Show full amenities when expanded */}
                   {Array.isArray(h.amenities) && h.amenities.length>0 && (
-                    <div style={{ marginTop: 8 }} className="hotel-amenities-expanded">
+                    <div className="hotel-amenities-expanded">
                       {h.amenities.map((a, idx)=>(<span key={idx} className="amenity-pill">{a}</span>))}
                     </div>
                   )}
