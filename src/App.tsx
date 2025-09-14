@@ -229,7 +229,11 @@ function formatPriceToINR(amount: number | string | undefined, currency: string 
   const num = Number(amount);
   // Basic conversion rates (can be replaced by a live rate service)
   const rates: Record<string, number> = { USD: 83, EUR: 90, INR: 1 };
-  const cur = (currency || 'USD').toUpperCase();
+  const rawCur = String(currency || 'USD').trim();
+  let cur = rawCur.toUpperCase();
+  if (rawCur === '$' || rawCur.includes('$') || cur.includes('USD')) cur = 'USD';
+  if (rawCur === '€' || cur.includes('EUR')) cur = 'EUR';
+  if (rawCur === '₹' || cur.includes('INR')) cur = 'INR';
   const rate = rates[cur] ?? 1;
   const inr = Math.round(num * rate);
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(inr);
