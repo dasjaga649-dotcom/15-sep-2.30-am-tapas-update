@@ -410,7 +410,7 @@ function ItineraryCard({ data }: { data: Itinerary }) {
   const days = data.days || [];
   const duration = data.durationDays || (Array.isArray(days) ? days.length : undefined);
   const places = data.placesVisited;
-  const [openDays, setOpenDays] = useState<Record<number, boolean>>(() => ({}));
+  const [openDays, setOpenDays] = useState<Record<number, boolean>>(() => ({})); // days collapsed by default; set entry to true to open a day
 
   const cover = data.coverImage || data.days?.[0]?.activities?.[0]?.imageUrl || undefined;
 
