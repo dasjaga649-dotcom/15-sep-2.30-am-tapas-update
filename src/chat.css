@@ -202,6 +202,25 @@ body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
 .filter-btn { border-radius: 999px; padding: 6px 12px; }
 .hotel-search { border: 1px solid rgba(0,0,0,0.12); background: #fff; color: #000; border-radius: 8px; padding: 8px; min-width: 160px; }
 .hotel-toolbar-right { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Hotel filter modal and controls */
+.hotel-filter-modal { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,0.35); z-index: 60; }
+.hotel-filter-panel { width: min(720px, calc(100% - 32px)); background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.18); border: 1px solid rgba(0,0,0,0.06); }
+.filter-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+.filter-header .filter-title { font-size:18px; font-weight:800; }
+.close-x { background: transparent; border: none; font-size:20px; cursor:pointer; padding:6px 10px; border-radius:8px; }
+.close-x:hover { background: rgba(0,0,0,0.04); }
+.filter-subtitle { font-size:13px; font-weight:700; margin-bottom:8px; }
+.amenities-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+.amenity-check { display:inline-flex; gap:8px; align-items:center; background:#f8fafc; padding:8px 10px; border-radius:10px; border:1px solid rgba(0,0,0,0.04); cursor:pointer; }
+.rating-opts { display:flex; gap:8px; align-items:center; }
+.rating-radio { display:inline-flex; gap:6px; align-items:center; background:#fff; padding:6px 8px; border-radius:999px; border:1px solid rgba(0,0,0,0.06); cursor:pointer; }
+.price-range-row { display:flex; gap:8px; align-items:center; }
+.price-input { width:100%; padding:8px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.08); }
+.filter-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+.btn { padding:8px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.08); background:#fff; cursor:pointer; }
+.btn.secondary { background:transparent; border:1px solid rgba(0,0,0,0.08); }
+@media (max-width: 720px) { .amenities-grid { grid-template-columns: repeat(2, 1fr); } }
 .hotel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .hotel-card { background: #fff; color: #000; border-radius: 16px; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 10px 30px rgba(0,0,0,0.06); overflow: hidden; display: flex; flex-direction: column; position: relative; min-height: 340px; }
 .hotel-img { width: 100%; height: 160px; object-fit: cover; display: block; }
