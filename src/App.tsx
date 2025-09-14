@@ -180,18 +180,13 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
       <div className="attractions-cards" role="list" ref={containerRef}>
         {pageItems.map((a, idx) => (
           <article key={a.id ?? idx} className="attraction-card" role="listitem">
-            {a.imageUrl && (
-              <div className="attraction-image-wrap">
-                <img className="attraction-image" src={a.imageUrl} alt={a.title} loading="lazy" />
-              </div>
-            )}
-            <div className="attraction-body">
+              <div className="attraction-body">
               <h4 className="attraction-title">{a.title}</h4>
               <div className="attraction-meta">
                 {a.location && (
                   <span className="attraction-location">
                     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#000" d="M12 2a7 7 0 0 0-7 7c0 4.6 6 11 6.6 11.6a.5.5 0 0 0 .8 0C13 20 19 13.6 19 9a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
-                    {a.location}
+                    {typeof a.location === 'string' ? a.location : (a.location?.name ?? JSON.stringify(a.location))}
                   </span>
                 )}
                 {typeof a.rating === 'number' && (
@@ -201,9 +196,14 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
                   </span>
                 )}
               </div>
-              {a.description && <p className="attraction-desc">{a.description}</p>}
+              {a.description && <p className="attraction-desc">{typeof a.description === 'string' ? a.description : JSON.stringify(a.description)}</p>}
               {a.link && <a href={a.link} target="_blank" rel="noreferrer" className="attraction-link">Read more</a>}
             </div>
+            {a.imageUrl && (
+              <div className="attraction-image-wrap attraction-image-below">
+                <img className="attraction-image" src={a.imageUrl} alt={a.title} loading="lazy" />
+              </div>
+            )}
           </article>
         ))}
       </div>
