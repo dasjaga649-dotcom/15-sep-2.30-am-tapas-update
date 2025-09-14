@@ -440,7 +440,7 @@ function ItineraryCard({ data }: { data: Itinerary }) {
                   {d.date && <div className="day-sub">{d.date}</div>}
                 </div>
                 <div style={{ marginLeft: 'auto' }}>
-                  <button className="btn" onClick={() => setOpenDays(prev => ({ ...prev, [i]: !prev[i] }))} aria-expanded={!!openDays[i]}>{openDays[i] ? 'Hide' : `${d.activities?.length || 0} activities`}</button>
+                  <button className="btn collapse-btn" onClick={() => setOpenDays(prev => ({ ...prev, [i]: !prev[i] }))} aria-expanded={!!openDays[i]}>{openDays[i] ? `Hide` : `${d.activities?.length || 0} activities ▾`}</button>
                 </div>
               </div>
 
