@@ -88,6 +88,8 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
   const [minRating, setMinRating] = useState<number>(0);
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
+  const [expanded, setExpanded] = useState<Record<string | number, boolean>>({});
+  function toggleExpand(id: string | number) { setExpanded(prev => ({ ...prev, [id]: !prev[id] })); }
 
   // Responsive columns and fixed rows (max 4 rows)
   const containerRef = useRef<HTMLDivElement | null>(null);
