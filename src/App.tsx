@@ -508,6 +508,10 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const minItemWidth = 240; // px
 
+  // Track expanded details per hotel
+  const [expandedHotels, setExpandedHotels] = useState<Record<string, boolean>>({});
+  function toggleDetails(id: string) { setExpandedHotels(prev => ({ ...prev, [id]: !prev[id] })); }
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -529,10 +533,21 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
   const allAmenities = useMemo(() => Array.from(new Set(hotels.flatMap(h => h.amenities || []))).sort((a,b)=>a.localeCompare(b)), [hotels]);
   const currency = hotels[0]?.currency || 'USD';
 
+  function addressToString(addr: string | Record<string, any> | undefined) {
+    if (!addr) return '';
+    if (typeof addr === 'string') return addr;
+    // common keys for address objects
+    const parts = [addr.name, addr.address, addr.street, addr.locality, addr.city, addr.town, addr.area, addr.formatted_address].filter(Boolean);
+    if (parts.length) return parts.join(', ');
+    // fallback to JSON-free string
+    try { return JSON.stringify(addr); } catch { return String(addr); }
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     let arr = hotels.filter(h => {
-      const inQuery = !q || `${h.name} ${h.city} ${h.address}`.toLowerCase().includes(q);
+      const addrStr = addressToString(h.address || undefined);
+      const inQuery = !q || `${h.name} ${h.city || ''} ${addrStr}`.toLowerCase().includes(q);
       const inRating = !minRating || (h.rating || 0) >= minRating;
       const inPrice = h.pricePerNight >= priceMin && h.pricePerNight <= priceMax;
       const inAmenities = selectedAmenities.length === 0 || selectedAmenities.every(a => (h.amenities||[]).includes(a));
@@ -560,7 +575,7 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
     <section className="hotel-results">
       <div className="hotel-toolbar">
         <div className="hotel-toolbar-left">
-          <button type="button" className="btn filter-btn" onClick={() => setOpenFilters(true)}>Filters</button>
+          <button type="button" className="btn filter-btn" onClick={() => setOpenFilters(v => !v)}>{openFilters ? 'Hide Filters' : 'Filters'}</button>
           <input className="search-input hotel-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search hotels or locations" />
         </div>
         <div className="hotel-toolbar-right">
@@ -574,43 +589,48 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
       </div>
 
       {openFilters && (
-        <div className="hotel-filter-modal" role="dialog" aria-modal="true">
-          <div className="hotel-filter-panel">
+        <div className="hotel-filter-inline" aria-hidden={!openFilters}>
+          <div className="hotel-filter-panel-inline">
             <div className="filter-header">
               <div className="filter-title">Filters</div>
               <button className="close-x" aria-label="Close" onClick={()=>setOpenFilters(false)}>×</button>
             </div>
-            {allAmenities.length>0 && (
+            <div className="hotel-filter-scroll">
+              {allAmenities.length>0 && (
+                <div className="filter-block">
+                  <div className="filter-subtitle">Amenities</div>
+                  <div className="amenities-grid">
+                    {allAmenities.map(a => (
+                      <label key={a} className="amenity-check">
+                        <input type="checkbox" checked={selectedAmenities.includes(a)} onChange={e=>toggleAmenity(a, e.target.checked)} />
+                        <span>{a}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="filter-block">
-                <div className="filter-subtitle">Amenities</div>
-                <div className="amenities-grid">
-                  {allAmenities.map(a => (
-                    <label key={a} className="amenity-check">
-                      <input type="checkbox" checked={selectedAmenities.includes(a)} onChange={e=>toggleAmenity(a, e.target.checked)} />
-                      <span>{a}</span>
+                <div className="filter-subtitle">Minimum Rating</div>
+                <div className="rating-opts">
+                  {[0,3,4,4.5].map(r => (
+                    <label key={r} className="rating-radio">
+                      <input type="radio" name="minRating" checked={minRating===r} onChange={()=>setMinRating(r)} />
+                      <span>{r===0?'Any rating':`${r}+ ★`}</span>
                     </label>
                   ))}
                 </div>
               </div>
-            )}
-            <div className="filter-block">
-              <div className="filter-subtitle">Minimum Rating</div>
-              <div className="rating-opts">
-                {[0,3,4,4.5].map(r => (
-                  <label key={r} className="rating-radio">
-                    <input type="radio" name="minRating" checked={minRating===r} onChange={()=>setMinRating(r)} />
-                    <span>{r===0?'Any rating':`${r}+ ★`}</span>
-                  </label>
-                ))}
+
+              <div className="filter-block">
+                <div className="filter-subtitle">Price Range (per night)</div>
+                <div className="price-range-row">
+                  <input className="price-input" type="number" value={priceMin} min={0} onChange={e=>setPriceMin(Number(e.target.value))} />
+                  <input className="price-input" type="number" value={priceMax} min={0} onChange={e=>setPriceMax(Number(e.target.value))} />
+                </div>
               </div>
             </div>
-            <div className="filter-block">
-              <div className="filter-subtitle">Price Range (per night)</div>
-              <div className="price-range-row">
-                <input className="price-input" type="number" value={priceMin} min={0} onChange={e=>setPriceMin(Number(e.target.value))} />
-                <input className="price-input" type="number" value={priceMax} min={0} onChange={e=>setPriceMax(Number(e.target.value))} />
-              </div>
-            </div>
+
             <div className="filter-actions">
               <button className="btn secondary" type="button" onClick={()=>{setMinRating(0); setSelectedAmenities([]); setPriceMin(Math.min(...hotels.map(h=>h.pricePerNight))||0); setPriceMax(Math.max(...hotels.map(h=>h.pricePerNight))||0); setQuery('');}}>Clear All</button>
               <button className="btn" type="button" onClick={()=>setOpenFilters(false)}>Apply Filters</button>
@@ -628,27 +648,53 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
                 <h4 className="hotel-name">{h.name}</h4>
                 <div className="hotel-price">{formatPriceToINR(h.pricePerNight, h.currency || currency)}</div>
               </div>
+
               <div className="hotel-meta">
                 {typeof h.rating === 'number' && (
                   <span className="hotel-rating">★ {h.rating.toFixed(1)}{typeof h.reviewsCount==='number' ? ` (${h.reviewsCount} reviews)` : ''}</span>
                 )}
-                {(h.city || h.address) && <span className="hotel-location">{[h.city, (typeof h.address === 'string' ? h.address : (h.address && typeof h.address === 'object' ? ((h.address as any).name ?? JSON.stringify(h.address)) : String(h.address)))].filter(Boolean).join(', ')}</span>}
+
+                <div className="hotel-location">
+                  <span>{[h.city, addressToString(h.address)].filter(Boolean).join(', ')}</span>
+                  {typeof h.latitude === 'number' && typeof h.longitude === 'number' && (
+                    <a className="hotel-map-link" href={`https://www.google.com/maps/search/?api=1&query=${h.latitude},${h.longitude}`} target="_blank" rel="noreferrer" title="Open in Google Maps" aria-label="Open in Google Maps">
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#2573FF" d="M12 2C8 2 5 5 5 9c0 7 7 13 7 13s7-6 7-13c0-4-3-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
+                    </a>
+                  )}
+                </div>
+
               </div>
+
               {Array.isArray(h.amenities) && h.amenities.length>0 && (
                 <div className="hotel-amenities">
                   {h.amenities.slice(0,4).map((a, idx)=>(<span key={idx} className="amenity-pill">{a}</span>))}
                   {h.amenities.length>4 && <span className="amenity-more">+{h.amenities.length-4} more</span>}
                 </div>
               )}
-              <button className="btn view-details" type="button">View Details</button>
+
+              <div className="hotel-actions">
+                <button className="btn view-details" type="button" onClick={()=>toggleDetails(h.id)}>{expandedHotels[h.id] ? 'Hide Details' : 'View Details'}</button>
+              </div>
+
+              {expandedHotels[h.id] && (
+                <div className="hotel-details">
+                  {h.description && <p className="hotel-description">{h.description}</p>}
+                  {/* Show full amenities when expanded */}
+                  {Array.isArray(h.amenities) && h.amenities.length>0 && (
+                    <div style={{ marginTop: 8 }} className="hotel-amenities-expanded">
+                      {h.amenities.map((a, idx)=>(<span key={idx} className="amenity-pill">{a}</span>))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </article>
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', padding: '10px' }}>
+      <div className="hotel-pagination-row">
         <button className="btn secondary" type="button" onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1}>Previous</button>
-        <div style={{ fontSize: 13 }}>{Math.min((page-1)*pageSize+1, filtered.length)} - {Math.min(page*pageSize, filtered.length)} of {filtered.length}</div>
+        <div className="hotel-pagination-info">{Math.min((page-1)*pageSize+1, filtered.length)} - {Math.min(page*pageSize, filtered.length)} of {filtered.length}</div>
         <button className="btn" type="button" onClick={() => setPage(p => Math.min(p+1, Math.ceil(filtered.length / pageSize)))} disabled={page*pageSize>=filtered.length}>Next</button>
       </div>
 
