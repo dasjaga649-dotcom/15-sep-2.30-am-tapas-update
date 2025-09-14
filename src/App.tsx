@@ -611,7 +611,7 @@ function HotelsResults({ hotels }: { hotels: Hotel[] }) {
       <div className="hotel-grid" role="list" ref={containerRef}>
         {filtered.slice((page-1)*pageSize, page*pageSize).map((h, i) => (
           <article key={h.id || i} className="hotel-card" role="listitem">
-            {h.imageUrl && <img className="hotel-img" src={h.imageUrl} alt={h.name} loading="lazy" />}
+            {h.imageUrl && <img className="hotel-img rounded-top" src={h.imageUrl} alt={h.name} loading="lazy" />}
             <div className="hotel-body">
               <div className="hotel-title-row">
                 <h4 className="hotel-name">{h.name}</h4>
