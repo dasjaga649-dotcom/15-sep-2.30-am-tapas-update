@@ -186,7 +186,7 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
                 {a.location && (
                   <span className="attraction-location">
                     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#000" d="M12 2a7 7 0 0 0-7 7c0 4.6 6 11 6.6 11.6a.5.5 0 0 0 .8 0C13 20 19 13.6 19 9a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
-                    {typeof a.location === 'string' ? a.location : (a.location?.name ?? JSON.stringify(a.location))}
+                    {typeof a.location === 'string' ? a.location : ((a.location && typeof a.location === 'object') ? ((a.location as any).name ?? JSON.stringify(a.location)) : String(a.location))}
                   </span>
                 )}
                 {typeof a.rating === 'number' && (
