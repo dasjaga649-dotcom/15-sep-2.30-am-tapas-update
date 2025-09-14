@@ -698,7 +698,7 @@ export default function App() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
-  const apiBase = process.env.REACT_APP_API_BASE_URL || ' https://c2bab54ad3bd.ngrok-free.app';
+  const apiBase = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3000';
 
   function normalizeAttractions(input: any): Attraction[] | null {
     const arr: any[] | undefined = Array.isArray(input?.attractionsData) ? input.attractionsData
