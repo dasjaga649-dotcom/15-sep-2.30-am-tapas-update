@@ -753,22 +753,46 @@ export default function App() {
     const durationDays = typeof (overview?.stats?.durationInDays ?? r.durationDays) === 'number' ? (overview?.stats?.durationInDays ?? r.durationDays) : (Array.isArray(r.days) ? r.days.length : undefined);
     const placesVisited = typeof (overview?.stats?.placesVisited ?? r.placesVisited) === 'number' ? (overview?.stats?.placesVisited ?? r.placesVisited) : undefined;
 
-    // dailyPlan support
-    const daysSrc: any[] = Array.isArray(r.days) ? r.days
+    // Gather days from many possible keys and shapes
+    const rawDays: any = Array.isArray(r.days) ? r.days
       : Array.isArray(r.itineraryDays) ? r.itineraryDays
       : Array.isArray(r.schedule) ? r.schedule
       : Array.isArray(r.dailyPlan) ? r.dailyPlan
       : Array.isArray(overview?.dailyPlan) ? overview.dailyPlan
-      : [];
+      : Array.isArray(r.plan) ? r.plan
+      : Array.isArray(r.dayPlans) ? r.dayPlans
+      : Array.isArray(r.itinerary_details) ? r.itinerary_details
+      : Array.isArray(r.details?.days) ? r.details.days
+      : Array.isArray(r.daywisePlan) ? r.daywisePlan
+      : Array.isArray(r.dayWisePlan) ? r.dayWisePlan
+      : Array.isArray(r.daysList) ? r.daysList
+      : Array.isArray(r.dayList) ? r.dayList
+      : Array.isArray(r.trip_plan) ? r.trip_plan
+      : Array.isArray(r.timeline) ? [{ title: r.title || 'Day 1', activities: r.timeline }]
+      : (typeof r.days === 'object' && r.days ? Object.values(r.days) : undefined);
+
+    const daysSrc: any[] = Array.isArray(rawDays) ? rawDays : [];
 
     const days: ItineraryDay[] = daysSrc.map((d: any, i: number) => {
       const title = d.title || d.name || d.heading || (typeof d.day === 'number' ? `Day ${d.day}` : `Day ${i + 1}`) || `Day ${i + 1}`;
-      const date = d.date || d.day || undefined;
-      const actsSrc: any[] = Array.isArray(d.activities) ? d.activities : Array.isArray(d.items) ? d.items : Array.isArray(d.activity) ? d.activity : (Array.isArray(d.activitiesList) ? d.activitiesList : []);
+      const date = d.date || d.day || d.when || undefined;
+      const actsSrc: any[] = Array.isArray(d.activities) ? d.activities
+        : Array.isArray(d.items) ? d.items
+        : Array.isArray(d.activity) ? d.activity
+        : Array.isArray(d.activitiesList) ? d.activitiesList
+        : Array.isArray(d.places) ? d.places
+        : Array.isArray(d.visits) ? d.visits
+        : Array.isArray(d.stops) ? d.stops
+        : Array.isArray(d.events) ? d.events
+        : Array.isArray(d.locations) ? d.locations
+        : Array.isArray(d.points) ? d.points
+        : Array.isArray(d.poi) ? d.poi
+        : Array.isArray(d.spots) ? d.spots
+        : [];
       const activities: ItineraryActivity[] = actsSrc.map((a: any, j: number) => {
         const ratingRaw = a.rating ?? a.stars ?? a.score;
         const rating = typeof ratingRaw === 'string' ? parseFloat(ratingRaw) : (typeof ratingRaw === 'number' ? ratingRaw : undefined);
-        const imageUrl = a.imageUrl || a.image || a.photo || a.thumbnail || (Array.isArray(a.imageLinks) ? a.imageLinks[0] : undefined) || (Array.isArray(a.image_links) ? a.image_links[0] : undefined);
+        const imageUrl = a.imageUrl || a.image || a.photo || a.thumbnail || a.photoUrl || a.image_url || (Array.isArray(a.imageLinks) ? a.imageLinks[0] : undefined) || (Array.isArray(a.image_links) ? a.image_links[0] : undefined);
         return {
           id: a.id ?? a.activity_id ?? j,
           title: a.title || a.name || a.activityName || `Activity ${j + 1}`,
@@ -784,7 +808,7 @@ export default function App() {
     const exploreMore: ItineraryActivity[] = moreSrc.map((x: any, k: number) => {
       const ratingRaw = x.rating ?? x.stars ?? x.score;
       const rating = typeof ratingRaw === 'string' ? parseFloat(ratingRaw) : (typeof ratingRaw === 'number' ? ratingRaw : undefined);
-      const imageUrl = x.imageUrl || x.image || x.photo || x.thumbnail || (Array.isArray(x.imageLinks) ? x.imageLinks[0] : undefined);
+      const imageUrl = x.imageUrl || x.image || x.photo || x.thumbnail || x.photoUrl || x.image_url || (Array.isArray(x.imageLinks) ? x.imageLinks[0] : undefined);
       return {
         id: x.id ?? x.activity_id ?? k,
         title: x.title || x.name || `Place ${k + 1}`,
