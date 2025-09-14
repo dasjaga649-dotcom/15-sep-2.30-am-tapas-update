@@ -203,8 +203,13 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
                   </span>
                 )}
               </div>
-              {a.description && <p className="attraction-desc">{typeof a.description === 'string' ? a.description : JSON.stringify(a.description)}</p>}
-              {a.link && <a href={a.link} target="_blank" rel="noreferrer" className="attraction-link">Read more</a>}
+              {a.description && (
+                <>
+                  <p className={`attraction-desc ${expanded[a.id ?? idx] ? 'expanded' : ''}`}>{typeof a.description === 'string' ? a.description : JSON.stringify(a.description)}</p>
+                  <button type="button" className="btn view-more" onClick={() => toggleExpand(a.id ?? idx)}>{expanded[a.id ?? idx] ? 'View less' : 'View more'}</button>
+                </>
+              )}
+              {a.link && <a href={a.link} target="_blank" rel="noreferrer" className="attraction-link">Visit</a>}
             </div>
           </article>
         ))}
