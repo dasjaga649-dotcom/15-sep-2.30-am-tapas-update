@@ -180,7 +180,12 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
       <div className="attractions-cards" role="list" ref={containerRef}>
         {pageItems.map((a, idx) => (
           <article key={a.id ?? idx} className="attraction-card" role="listitem">
-              <div className="attraction-body">
+            {a.imageUrl && (
+              <div className="attraction-image-wrap attraction-image-top">
+                <img className="attraction-image" src={a.imageUrl} alt={a.title} loading="lazy" />
+              </div>
+            )}
+            <div className="attraction-body">
               <h4 className="attraction-title">{a.title}</h4>
               <div className="attraction-meta">
                 {a.location && (
@@ -199,11 +204,6 @@ function AttractionsCards({ items }: { items: Attraction[] }) {
               {a.description && <p className="attraction-desc">{typeof a.description === 'string' ? a.description : JSON.stringify(a.description)}</p>}
               {a.link && <a href={a.link} target="_blank" rel="noreferrer" className="attraction-link">Read more</a>}
             </div>
-            {a.imageUrl && (
-              <div className="attraction-image-wrap attraction-image-below">
-                <img className="attraction-image" src={a.imageUrl} alt={a.title} loading="lazy" />
-              </div>
-            )}
           </article>
         ))}
       </div>
