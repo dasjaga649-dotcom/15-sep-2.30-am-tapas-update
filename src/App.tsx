@@ -913,11 +913,16 @@ export default function App() {
       const reviewsCount = typeof it.reviews === 'number' ? it.reviews : (typeof it.review_count === 'number' ? it.review_count : undefined);
       const city = it.city || it.town || it.locality || undefined;
       const address = it.address || it.location || it.area || undefined;
+      const description = it.description || it.desc || it.overview || it.summary || it.about || undefined;
       const priceRaw = it.pricePerNight ?? it.price_per_night ?? it.price ?? 0;
       const pricePerNight = typeof priceRaw === 'string' ? Number(String(priceRaw).replace(/[^0-9.]/g,'')) : Number(priceRaw);
       const currency = it.currency || it.pricecurrency || 'USD';
       const amenities: string[] = Array.isArray(it.amenities) ? it.amenities.map((x:any)=>String(x)) : [];
-      return { id, name, imageUrl, images, rating, reviewsCount, city, address, pricePerNight, currency, amenities };
+      // extract lat / lng from common shapes
+      const toNum = (v: any) => { const n = Number(v); return Number.isFinite(n) ? n : undefined; };
+      const latitude = toNum(it.latitude ?? it.lat ?? it.latitide ?? it.location?.latitude ?? it.location?.lat ?? it.geo?.lat ?? it.geo?.latitude ?? (it.coords && it.coords[0]));
+      const longitude = toNum(it.longitude ?? it.lng ?? it.lon ?? it.location?.longitude ?? it.location?.lng ?? it.geo?.lng ?? it.geo?.longitude ?? (it.coords && it.coords[1]));
+      return { id, name, imageUrl, images, rating, reviewsCount, city, address, description, pricePerNight, currency, amenities, latitude, longitude };
     });
   }
 
